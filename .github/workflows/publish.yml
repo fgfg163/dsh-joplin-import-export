@@ -1,0 +1,54 @@
+# dsh-joplin-import-export 的 npm 发布 workflow（Trusted Publishing / OIDC，零密钥）。
+#
+# 触发条件：GitHub Release 的 published 事件（单独 push tag 不触发）。
+# 前置：包已在 npm 上存在（首次必须手动 npm publish），且已在 npm 网页
+# Package → Settings → Trusted publishing 绑定：
+#   Provider = GitHub Actions, Owner = fgfg163, Repository = dsh-joplin-import-export,
+#   Workflow = publish.yml
+#
+# 三个致命细节（缺一个就 403）：
+# 1. id-token: write —— 没有它 OIDC 拿不到 token
+# 2. NODE_AUTH_TOKEN: '' —— 有值 npm 就优先走 token，永不尝试 OIDC
+# 3. npm CLI >= 11.5.1 —— runner 默认版本可能偏旧，先升级
+
+name: publish
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Upgrade npm (OIDC needs >= 11.5.1)
+        run: npm install -g npm@latest
+
+      - name: Guards (tag/package version sync, not already published)
+        run: |
+          ver="${GITHUB_REF_NAME#v}"
+          pkg="$(node -p "require('./package.json').version")"
+          if [ "$ver" != "$pkg" ]; then
+            echo "::error::tag $ver != package version $pkg"
+            exit 1
+          fi
+          if npm view '@fgfg163/dsh-joplin-import-export'"@$ver" version > /dev/null 2>&1; then
+            echo "::error::$ver already on registry"
+            exit 1
+          fi
+
+      - name: npm publish (OIDC provenance, no token)
+        run: npm publish --access public --provenance
+        env:
+          NODE_AUTH_TOKEN: ''

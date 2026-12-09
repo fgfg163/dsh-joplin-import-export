@@ -1,0 +1,41 @@
+{
+  "name": "@fgfg163/dsh-joplin-import-export",
+  "version": "0.1.0",
+  "description": "Joplin note file export/import plugin for DeepSeek Harness: export a note body to <workspace>/.joplin/<note_id>.md and import it back by filename id (overwrite). Zero runtime dependencies.",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "joplin-client.js",
+    "joplin-tools.js",
+    "README.md",
+    "README_ZH.md"
+  ],
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "joplin",
+    "plugin",
+    "export",
+    "import"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fgfg163/dsh-joplin-import-export.git"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node test/smoke.mjs"
+  }
+}
